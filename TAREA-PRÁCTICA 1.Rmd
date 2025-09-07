@@ -1,0 +1,96 @@
+---
+title: "tarea practica 1, PMIV,RSLD"
+author: "Pacheco Méndez Irma Valeria, Rodríguez Salum Leyla Damaris"
+date: "2025-09-07"
+output: html_document
+---
+
+```{r}
+install.packages("dplyr") 
+library(dplyr)
+```
+
+#### ELEGIMOS EL ARCHIVO DE NUESTRO ESCRITORIO
+
+```{r}
+ruta_archivo <- file.choose()
+datos <- read.csv(ruta_archivo)
+head(datos)
+```
+
+### CREAMOS UN DATA FRAME CON NUESTROS DATOS
+
+```{r}
+df <- data.frame(datos) 
+head(df)
+```
+
+### FILTRAMOS POR NACIONAL
+
+```{r}
+mexico <- filter(df, ENTIDAD == "Nacional")  %>% arrange(PERIODO)
+mexico
+```
+
+### HACEMOS EL VECTOR DE NUESTRAS TEMPERATURAS MEDIAS
+
+```{r}
+datosmx <- mexico[, c("MEDIA")]
+```
+
+### CONTAMOS PARA SABER SI APLICA LA FUNCIÓN DECOMPOSE
+
+```{r}
+length(datosmx)
+```
+
+### SPOILER SI FUNCIONA
+
+### HACEMOS SERIE DE DATOS
+
+```{r}
+datosmx.ts = ts(datosmx, start = c(1985,01,01), frequency = 12)
+```
+
+### GRAFICAMOS LA SERIE DE DATOS
+
+```{r}
+plot(datosmx.ts)
+```
+
+### APLICAMOS LA FUNCIÓN DECOMPOSE
+
+```{r}
+descomposición <- decompose(datosmx.ts, type ="additive")
+```
+
+### GRAFICAMOS
+
+```{r}
+plot(descomposición)
+```
+
+### CORRELOGRAMA SIMPLE
+
+```{r}
+acf(datosmx.ts)
+```
+
+### CORRELOGRAMA PARCIAL
+
+```{r}
+pacf(datosmx.ts)
+```
+
+### Diferenciación estacional con lag = 12
+```{r}
+datos_diff_seasonal <- diff(datosmx.ts, lag = 12)
+
+# Graficar la serie diferenciada
+plot(datos_diff_seasonal,
+     main = "Serie diferenciada estacional (lag = 12)",
+     ylab = "Temperatura diferenciada",
+     xlab = "Tiempo")
+
+```
+
